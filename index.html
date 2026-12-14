@@ -547,7 +547,7 @@ const cvs=(w,h)=>{const c=document.createElement('canvas');c.width=w*2;c.height=
 const rr=(x,a,b,w,h,r)=>{x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()};
 const wrap2=(x,t,mx)=>{const ws=String(t).split(' '),ls=[];let c='';for(const w of ws){const n=c?c+' '+w:w;if(c&&x.measureText(n).width>mx){ls.push(c);c=w}else c=n}if(c)ls.push(c);if(ls.length>2){ls.length=2;ls[1]=ls[1].slice(0,-1)+'…'}return ls};
 const frame=(x,W,H)=>{rr(x,1,1,W-2,H-2,12);x.strokeStyle='#c7d2fe';x.lineWidth=2;x.stroke()};
-const chartLine=(W,H)=>{const all=kEx(e=>e.tur=='genel'&&e.puan!=null),off=Math.max(0,all.length-8),l=all.slice(off);if(!l.length)return'';
+const chartLine=(W,H)=>{const all=kEx(e=>e.tur=='genel'&&e.puan!=null),off=0,l=all;if(!l.length)return'';
 const[c,x]=cvs(W,H),pl=70,pr=34,pt=64,pb=64,iw=W-pl-pr,ih=H-pt-pb,vs=l.map(e=>e.puan),n=l.length;
 let lo=Math.floor((Math.min(...vs)-10)/10)*10,hi=Math.ceil((Math.max(...vs)+10)/10)*10;if(hi-lo<20)hi=lo+20;
 x.fillStyle='#1e1b4b';x.font='bold 18px '+KF;x.textAlign='left';x.fillText('LGS DENEME PUANI GELİŞİMİ',24,32);
@@ -559,16 +559,16 @@ const g=x.createLinearGradient(0,pt,0,pt+ih);g.addColorStop(0,'rgba(79,70,229,.2
 x.beginPath();x.moveTo(P[0][0],pt+ih);P.forEach(p=>x.lineTo(p[0],p[1]));x.lineTo(P[n-1][0],pt+ih);x.closePath();x.fillStyle=g;x.fill();
 x.beginPath();P.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.strokeStyle='#4f46e5';x.lineWidth=3.5;x.lineJoin='round';x.stroke();
 P.forEach((p,i)=>{const last=i==n-1;x.beginPath();x.arc(p[0],p[1],7,0,7);x.fillStyle=last?'#f59e0b':'#fff';x.fill();x.lineWidth=3.5;x.strokeStyle=last?'#b45309':'#4f46e5';x.stroke();
-x.textAlign='center';x.font='bold 16px '+KF;x.fillStyle='#1e1b4b';x.fillText(nf(l[i].puan),p[0],p[1]-16);
-x.font='bold 12px '+KF;x.fillStyle='#374151';const ls=wrap2(x,l[i].name||('Deneme '+(off+i+1)),iw/n-12);ls.forEach((t,j)=>x.fillText(t,p[0],pt+ih+22+j*14));x.font='11px '+KF;x.fillStyle='#6b7280';x.fillText(fd(l[i].date),p[0],pt+ih+22+ls.length*14)});
+x.textAlign='center';x.font=(n>10?'bold 11px ':'bold 16px ')+KF;x.fillStyle='#1e1b4b';x.fillText(nf(l[i].puan),p[0],p[1]-16);
+x.font=(n>10?'bold 10px ':'bold 12px ')+KF;x.fillStyle='#374151';const ls=n>10?[]:wrap2(x,l[i].name||('Deneme '+(off+i+1)),iw/n-12);ls.forEach((t,j)=>x.fillText(t,p[0],pt+ih+22+j*14));x.font='11px '+KF;x.fillStyle='#6b7280';x.fillText(n>10?fd(l[i].date).slice(0,5):fd(l[i].date),p[0],pt+ih+22+ls.length*14)});
 frame(x,W,H);return c.toDataURL('image/png')};
-const chartBar=(W,H)=>{const all=kEx(e=>e.tur=='genel'&&Object.keys(e.r).length),off=Math.max(0,all.length-4),l=all.slice(off);if(!l.length)return'';
-const n=l.length,[c,x]=cvs(W,H),pl=50,pr=24,pt=64,pb=46,iw=W-pl-pr,ih=H-pt-pb,gw=iw/6,PAL=['#a5b4fc','#6366f1','#4338ca','#f59e0b'].slice(4-n);
+const chartBar=(W,H)=>{const all=kEx(e=>e.tur=='genel'&&Object.keys(e.r).length),off=0,l=all;if(!l.length)return'';
+const n=l.length,[c,x]=cvs(W,H),pl=50,pr=24,pt=64,pb=46,iw=W-pl-pr,ih=H-pt-pb,gw=iw/6,PAL=['#a5b4fc','#6366f1','#4338ca','#f59e0b'];const PL=n<=4?PAL.slice(4-n):l.map((_,i)=>i==n-1?'#f59e0b':`hsl(${243-i*0},${70}%,${80-55*i/Math.max(1,n-2)}%)`);
 x.fillStyle='#1e1b4b';x.font='bold 18px '+KF;x.textAlign='left';x.fillText('DERS BAZLI NET GELİŞİMİ',24,32);
-x.font='12px '+KF;let lx=W-24;for(let i=n-1;i>=0;i--){const nm=(l[i].name||('Deneme '+(off+i+1))).slice(0,18),w=x.measureText(nm).width;x.textAlign='right';x.fillStyle='#374151';x.fillText(nm,lx,32);lx-=w+6;x.fillStyle=PAL[i];rr(x,lx-12,21,12,12,3);x.fill();lx-=26}
+x.font='12px '+KF;let lx=W-24;if(n>4){x.textAlign='right';x.fillStyle='#374151';x.fillText('Açık → koyu: ilk → son deneme ('+n+' deneme, sarı = en son)',lx,32)}else for(let i=n-1;i>=0;i--){const nm=(l[i].name||('Deneme '+(off+i+1))).slice(0,18),w=x.measureText(nm).width;x.textAlign='right';x.fillStyle='#374151';x.fillText(nm,lx,32);lx-=w+6;x.fillStyle=PL[i];rr(x,lx-12,21,12,12,3);x.fill();lx-=26}
 x.strokeStyle='#e5e7eb';x.lineWidth=1;x.font='12px '+KF;x.textAlign='right';for(let i=0;i<=4;i++){const y=pt+ih*(1-i/4);x.beginPath();x.moveTo(pl,y);x.lineTo(W-pr,y);x.stroke();x.fillStyle='#6b7280';x.fillText(String(i*5),pl-8,y+4)}
 const bw=Math.min(36,gw*.78/n);
-KN.forEach((k,j)=>{const cx=pl+gw*(j+.5);l.forEach((e,i)=>{const r=e.r[k];if(!r)return;const nv=netOf(r.d,r.y),h=ih*Math.min(Math.max(nv,0),20)/20,bx=cx-bw*n/2+i*bw,by=pt+ih-h;x.fillStyle=PAL[i];rr(x,bx+1,by,bw-2,h||1,3);x.fill();x.textAlign='center';x.fillStyle='#1e1b4b';x.font='bold 11px '+KF;x.fillText(nf(nv),bx+bw/2,by-5)});x.textAlign='center';x.fillStyle=KC[j];x.font='bold 13px '+KF;x.fillText(KSH[k],cx,pt+ih+24)});
+KN.forEach((k,j)=>{const cx=pl+gw*(j+.5);l.forEach((e,i)=>{const r=e.r[k];if(!r)return;const nv=netOf(r.d,r.y),h=ih*Math.min(Math.max(nv,0),20)/20,bx=cx-bw*n/2+i*bw,by=pt+ih-h;x.fillStyle=PL[i];rr(x,bx+1,by,bw-2,h||1,3);x.fill();if(bw>=20){x.textAlign='center';x.fillStyle='#1e1b4b';x.font='bold 11px '+KF;x.fillText(nf(nv),bx+bw/2,by-5)}});x.textAlign='center';x.fillStyle=KC[j];x.font='bold 13px '+KF;x.fillText(KSH[k],cx,pt+ih+24)});
 x.textAlign='left';x.fillStyle='#9ca3af';x.font='10px '+KF;x.fillText('Net = Doğru − Yanlış ÷ 3  ·  Eksen 20 net üzerinden',24,H-8);
 frame(x,W,H);return c.toDataURL('image/png')};
 /* --- Word (.docx) --- tek A4 sayfa, bağımlılıksız --- */
